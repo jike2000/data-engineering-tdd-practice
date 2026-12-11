@@ -1,0 +1,32 @@
+name: Test TDD exercises
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.exercise }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - exercise: TDD1
+            project: .
+          - exercise: TDD2
+            project: linear_regression_tdd
+          - exercise: TDD3
+            project: logistic_regression_tdd
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r "${{ matrix.project }}/requirements.txt"
+      - name: Run pytest
+        run: python -m pytest "${{ matrix.project }}/tests" -v
